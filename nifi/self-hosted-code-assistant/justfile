@@ -1,0 +1,34 @@
+set shell := ["bash", "-eu", "-o", "pipefail", "-c"]
+
+# Create the Juju model, deploy the services, configure NiFi, and index starter docs.
+setup:
+    ./scripts/setup.sh
+
+# Show Juju, Kubernetes, API health, and indexed-chunk count.
+status:
+    ./scripts/status.sh
+
+# Re-index all documents: clear Qdrant, then let NiFi split and submit them.
+ingest:
+    ./scripts/ingest_docs.sh
+
+# Run the deterministic sample-project acceptance tests.
+# The original sample intentionally fails; it should pass after the Continue refactor.
+test-sample:
+    ./scripts/test_sample_project.sh
+
+# Restart localhost-only port-forwards to NiFi, Ollama, and the RAG API.
+forwards:
+    ./scripts/start_port_forwards.sh
+
+# Ensure the NiFi GetFile -> SplitText -> UpdateAttribute -> InvokeHTTP flow is running.
+nifi-flow:
+    ./scripts/configure_nifi_flow.sh
+
+# Install the workshop Continue config only if no personal config already exists.
+configure-continue:
+    ./scripts/configure_continue.sh
+
+# Destroy the workshop model and stop its port-forwards.
+teardown:
+    ./scripts/teardown.sh

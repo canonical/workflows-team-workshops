@@ -1,0 +1,30 @@
+name: NiFi Self-hosted LLM Workshop
+version: 1.0.0
+schema: v1
+
+models:
+  - name: Local Qwen Coder
+    provider: ollama
+    model: qwen2.5-coder:7b
+    apiBase: http://localhost:11434
+    roles:
+      - chat
+      - edit
+      - apply
+    defaultCompletionOptions:
+      contextLength: 8192
+      maxTokens: 1200
+
+context:
+  - provider: currentFile
+  - provider: code
+  - provider: http
+    name: Private Technical Docs
+    params:
+      url: http://localhost:8000/context
+
+rules:
+  - Use retrieved private technical documentation when it is included in the conversation.
+  - Prefer concrete recommendations that match the project's existing conventions.
+  - Clearly distinguish evidence from supplied documentation from general suggestions.
+  - Do not claim that a recommendation is required by the documentation unless the retrieved context supports it.
